@@ -1,0 +1,23 @@
+const express = require('express');
+const { authenticate, authorize } = require('../../middleware/auth');
+const { listLessons, getLessonById, getRandomExercises, completeLesson, createLesson, updateLesson, deleteLesson, getLessonsByCategory, getRecommendedLessons, searchLessons, checkLessonCompletion, getLessonHistory, getLessonResults, exportLessonResultsReport, sendLessonResultsReportEmail, scanQRCode } = require('../../controllers/lessonController');
+const router = express.Router();
+router.get('/', authenticate, listLessons);
+router.get('/search', searchLessons);
+router.get('/category/:category', getLessonsByCategory);
+router.get('/:id/random-exercises', getRandomExercises);
+router.get('/:id', getLessonById);
+router.use(authenticate);
+router.post('/:id/complete', authorize(['parent','admin']), completeLesson);
+router.get('/child/:childId/recommended', authorize(['parent','admin']), getRecommendedLessons);
+router.get('/:id/completion/:childId', authenticate, checkLessonCompletion);
+router.get('/child/:childId/history', authenticate, getLessonHistory);
+router.get('/:lessonId/results', authenticate, authorize(['admin', 'giaoVien', 'hocSinh', 'phuHuynh', 'parent', 'child']), getLessonResults);
+router.get('/:lessonId/results/export/pdf', authenticate, authorize(['giaoVien']), exportLessonResultsReport);
+router.get('/:lessonId/results/send-email', authenticate, authorize(['giaoVien']), sendLessonResultsReportEmail);
+router.post('/', authenticate, authorize(['admin', 'giaoVien']), createLesson);
+router.put('/:id', authorize(['admin']), updateLesson);
+router.delete('/:id', authorize(['admin']), deleteLesson);
+router.post('/scan-qr', authenticate, authorize(['hocSinh']), scanQRCode);
+
+module.exports = router;
